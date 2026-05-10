@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Standard helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 
+             request.auth.token.email == 'nguyenphuc.khang110806@gmail.com' && 
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAccount(data) {
+      return data.keys().hasAll(['label', 'issuer', 'secret', 'ownerId', 'createdAt']) &&
+             data.keys().size() == 5 &&
+             data.label is string && data.label.size() <= 100 &&
+             data.issuer is string && data.issuer.size() <= 100 &&
+             data.secret is string && data.secret.size() <= 128 &&
+             data.ownerId == request.auth.uid &&
+             data.createdAt == request.time;
+    }
+
+    match /accounts/{accountId} {
+      // Allow public read so anyone accessing the site can see the codes
+      allow read: if true;
+      
+      // Only admin can manage accounts
+      allow create: if isAdmin() && isValidId(accountId) && isValidAccount(request.resource.data);
+      
+      allow delete: if isAdmin();
+      
+      // Updates are not permitted in this simple flow, but could be added if needed
+      allow update: if false;
+    }
+  }
+}

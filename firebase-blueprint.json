@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "Account": {
+      "title": "OTP Account",
+      "description": "Storage for a TOTP account secret and metadata shared globally.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "description": "Name of the service or account." },
+        "issuer": { "type": "string", "description": "The provider name (e.g. ChatGPT)." },
+        "secret": { "type": "string", "description": "The Base32 encoded TOTP secret." },
+        "ownerId": { "type": "string", "description": "UID of the admin who created this entry." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "secret", "ownerId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/accounts/{accountId}": {
+      "schema": "Account",
+      "description": "Global collection of OTP accounts."
+    }
+  }
+}

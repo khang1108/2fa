@@ -1,0 +1,6 @@
+{
+  "name": "NovaAuth",
+  "description": "A secure, global web-based TOTP authenticator managed by an administrator. Share live codes across devices and users.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
